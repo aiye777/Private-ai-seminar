@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Engineering & Selection — دليل الفهم والمذاكرة | المجموعة العاشرة</title>
+<style>
+  :root {
+    --navy-dark: #061A40;
+    --navy-card: #102B63;
+    --navy-light: #193D85;
+    --border-blue: #3B6FD4;
+    --cyan: #67E8F9;
+    --gold: #FDE047;
+    --green: #86EFAC;
+    --red: #FCA5A5;
+    --white: #FFFFFF;
+    --off-white: #E2E8F0;
+    --muted: #94A3B8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #04122E 0%, #061A40 50%, #0A2558 100%);
+    color: var(--white);
+    line-height: 1.7;
+    min-height: 100vh;
+    padding-bottom: 50px;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Header */
+  header {
+    background: rgba(16, 43, 99, 0.92);
+    border: 1px solid var(--border-blue);
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .uni-badge {
+    display: inline-block;
+    background: rgba(103, 232, 249, 0.12);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    color: var(--gold);
+    font-size: 1.75rem;
+    margin-bottom: 4px;
+  }
+
+  header h2 {
+    color: var(--white);
+    font-size: 1.15rem;
+    font-weight: 600;
+    direction: ltr;
+    margin-bottom: 10px;
+  }
+
+  .meta-info {
+    font-size: 0.9rem;
+    color: var(--off-white);
+  }
+
+  .meta-info span {
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 22px;
+    position: sticky;
+    top: 10px;
+    z-index: 100;
+    background: rgba(6, 26, 64, 0.92);
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(59, 111, 212, 0.5);
+    backdrop-filter: blur(8px);
+  }
+
+  .tab-btn {
+    background: var(--navy-card);
+    color: var(--off-white);
+    border: 1px solid var(--border-blue);
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .tab-btn:hover {
+    background: var(--navy-light);
+    border-color: var(--cyan);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #1D4ED8, #0284C7);
+    color: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+  }
+
+  .section {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--navy-card);
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+
+  .card-title {
+    color: var(--gold);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(103, 232, 249, 0.25);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .en-tag {
+    direction: ltr;
+    font-size: 0.95rem;
+    color: var(--cyan);
+    background: rgba(6, 26, 64, 0.7);
+    padding: 3px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(103, 232, 249, 0.3);
+  }
+
+  .analogy-box {
+    background: rgba(253, 224, 71, 0.08);
+    border-right: 4px solid var(--gold);
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin: 12px 0;
+    color: #FEF9C3;
+    font-size: 0.96rem;
+  }
+
+  .analogy-box strong {
+    color: var(--gold);
+  }
+
+  .deep-box {
+    background: rgba(103, 232, 249, 0.07);
+    border-right: 4px solid var(--cyan);
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin: 12px 0;
+    color: var(--off-white);
+    font-size: 0.96rem;
+  }
+
+  .deep-box strong {
+    color: var(--cyan);
+  }
+
+  ul.clean-list {
+    list-style: none;
+    padding-right: 4px;
+  }
+
+  ul.clean-list li {
+    margin-bottom: 10px;
+    padding-right: 18px;
+    position: relative;
+  }
+
+  ul.clean-list li::before {
+    content: "◆";
+    color: var(--cyan);
+    position: absolute;
+    right: 0;
+    font-size: 0.8rem;
+  }
+
+  .ltr-inline {
+    direction: ltr;
+    unicode-bidi: isolate;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  /* Roles Grid */
+  .role-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .role-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .student-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .slide-badge {
+    background: var(--navy-light);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .speech-box {
+    background: rgba(6, 26, 64, 0.75);
+    border: 1px dashed rgba(253, 224, 71, 0.5);
+    border-radius: 10px;
+    padding: 14px;
+    color: var(--white);
+    font-size: 1rem;
+    margin-top: 8px;
+  }
+
+  .tip-note {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--green);
+  }
+
+  /* Q&A Bilingual Cards */
+  .qa-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .q-num {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy-dark);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .q-en {
+    direction: ltr;
+    text-align: left;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .q-ar {
+    direction: rtl;
+    text-align: right;
+    font-size: 0.98rem;
+    color: var(--cyan);
+    margin-bottom: 12px;
+  }
+
+  .toggle-ans-btn {
+    background: rgba(103, 232, 249, 0.14);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .toggle-ans-btn:hover {
+    background: var(--cyan);
+    color: var(--navy-dark);
+  }
+
+  .ans-box {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    background: rgba(6, 26, 64, 0.85);
+    border-radius: 10px;
+    border-right: 4px solid var(--green);
+  }
+
+  .ans-box.show {
+    display: block;
+  }
+
+  .ans-en {
+    direction: ltr;
+    text-align: left;
+    color: var(--green);
+    font-weight: 600;
+    font-size: 0.98rem;
+    margin-bottom: 6px;
+  }
+
+  .ans-ar {
+    direction: rtl;
+    text-align: right;
+    color: var(--off-white);
+    font-size: 0.96rem;
+  }
+
+  /* Interactive MCQ Quiz */
+  .mcq-card {
+    background: var(--navy-card);
+    border: 1px solid var(--border-blue);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+
+  .mcq-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .opt-btn {
+    background: rgba(6, 26, 64, 0.8);
+    border: 1px solid var(--border-blue);
+    color: var(--white);
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: right;
+    transition: 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: var(--navy-light);
+  }
+
+  .opt-btn .opt-en {
+    direction: ltr;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+
+  .opt-btn .opt-ar {
+    direction: rtl;
+    text-align: right;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  .opt-btn.correct {
+    background: rgba(22, 101, 52, 0.65) !important;
+    border-color: var(--green) !important;
+    color: var(--white) !important;
+  }
+
+  .opt-btn.correct .opt-ar {
+    color: var(--green);
+  }
+
+  .opt-btn.wrong {
+    background: rgba(153, 27, 27, 0.65) !important;
+    border-color: var(--red) !important;
+  }
+
+  .opt-btn.wrong .opt-ar {
+    color: var(--red);
+  }
+
+  .mcq-feedback {
+    margin-top: 10px;
+    font-size: 0.92rem;
+    padding: 10px;
+    border-radius: 8px;
+    display: none;
+  }
+
+  .score-bar {
+    background: var(--header-bg, #0E2E69);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .score-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .reset-btn {
+    background: var(--gold);
+    color: var(--navy-dark);
+    border: none;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .action-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="uni-badge">جامعة الأمين – كلية الهندسة | قسم هندسة الأمن السيبراني (المرحلة الثالثة)</div>
+    <h1>دليل الفهم العميق والمذاكرة التفاعلي</h1>
+    <h2>Feature Engineering &amp; Selection in Cybersecurity AI</h2>
+    <div class="meta-info">
+      إشراف: <span>م.م فرهاد حسين شاه مراد</span> &nbsp;|&nbsp; إعداد: <span>المجموعة العاشرة (Group 10)</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('deep-study', this)">1. الشرح العميق المبسط</button>
+    <button class="tab-btn" onclick="switchTab('team-roles', this)">2. توزيع الأدوار والنص الشفهي</button>
+    <button class="tab-btn" onclick="switchTab('qa-bank', this)">3. بنك أسئلة المناقشة (EN + AR)</button>
+    <button class="tab-btn" onclick="switchTab('mcq-quiz', this)">4. اختبار MCQ تفاعلي</button>
+  </nav>
+
+  <!-- TAB 1: DEEP BUT SIMPLE EXPLANATION -->
+  <div id="deep-study" class="section active">
+    <div class="card">
+      <div class="card-title">
+        <span>التمهيد: حتى نفهم الموضوع من الصفر (بدون تعقيد)</span>
+        <span class="en-tag">The Big Picture</span>
+      </div>
+      <p>
+        بما أن أغلبنا بعده ما قاري مادة الذكاء الاصطناعي بالتفصيل، خلّينا نفهم الفكرة بقصة بسيطة:
+        خوارزميات الذكاء الاصطناعي (مثل <span class="ltr-inline">Machine Learning</span>) هي بالأساس <strong>معادلات رياضية ذكية تتعامل مع الأرقام فقط</strong>. هذه الخوارزميات <strong>عمياء</strong> تجاه النصوص، سجلات الشبكة، أو حزم البيانات الخام (<span class="ltr-inline">Raw Data</span>)؛ لا تعرف معنى كلمة <span class="ltr-inline">"Failed Login"</span> ولا تعرف شكل رابط التصيد.
+      </p>
+      <div class="analogy-box">
+        <strong>تشبيه من الواقع (المطبخ والطبخ):</strong><br>
+        تخيّل أن خوارزمية الذكاء الاصطناعي هي <strong>"طبّاخ ماهر"</strong>، والبيانات الخام هي <strong>"خضار ولحم غير مغسول وغير مقطّع"</strong>.<br>
+        عملية <span class="ltr-inline">Feature Engineering</span> هي <strong>تنظيف المكونات وتقطيعها وتجهيزها</strong> بحيث يقدر الطباخ يطبخها بسرعة ويطلع بأفضل نتيجة. إذا أعطيت الطباخ مكونات فاسدة أو غير مقطّعة، حتى أمهر طباخ بالعالم راح يفشل!
+      </div>
+    </div>
+
+    <!-- Slide 1 Deep Dive -->
+    <div class="card">
+      <div class="card-title">
+        <span>المحور 1: المقدمة ودورة حياة الذكاء الاصطناعي</span>
+        <span class="en-tag">Introduction &amp; AI Pipeline</span>
+      </div>
+      <ul class="clean-list">
+        <li>
+          <strong>ما هي <span class="ltr-inline">Feature Engineering</span>؟</strong><br>
+          هي عملية تحويل البيانات الأولية الفوضوية (<span class="ltr-inline">Raw Data</span>) إلى <strong>خصائص ومؤشرات واضحة (<span class="ltr-inline">Informative Features</span>)</strong> تلخّص سلوك النظام أو المستخدم حتى يفهمها الذكاء الاصطناعي.
+        </li>
+        <li>
+          <strong>أين تقع في دورة حياة الذكاء الاصطناعي (<span class="ltr-inline">AI Pipeline</span>)؟</strong><br>
+          1. <strong>البيانات الخام (<span class="ltr-inline">Raw Data</span>):</strong> سجلات الشبكة أو محاولات الدخول كما التقطها النظام.<br>
+          2. <strong>تنظيف البيانات (<span class="ltr-inline">Data Preparation</span>):</strong> حذف التكرار ومعالجة القيم الفارغة.<br>
+          3. <strong>هندسة الخصائص (<span class="ltr-inline">Feature Engineering</span>):</strong> استخراج المؤشرات السلوكية واختيار الأهم.<br>
+          4. <strong>تدريب النموذج واتخاذ القرار (<span class="ltr-inline">AI Model Decision</span>):</strong> يتعلم النموذج من هذه الخصائص ليقرر هل الحركة طبيعية (<span class="ltr-inline">Normal</span>) أم هجوم (<span class="ltr-inline">Attack</span>).
+        </li>
+      </ul>
+      <div class="deep-box">
+        <strong>القاعدة الذهبية للأستاذ (مهمة جداً بالمناقشة):</strong><br>
+        جودة الخصائص التي نعطيها للذكاء الاصطناعي <strong>أهم من تعقيد الخوارزمية نفسها</strong>. خوارزمية بسيطة مع خصائص ذكية تتفوق دائماً على خوارزمية معقدة مع بيانات خام مشوشة.
+      </div>
+    </div>
+
+    <!-- Slide 2 Deep Dive -->
+    <div class="card">
+      <div class="card-title">
+        <span>المحور 2: المفاهيم الثلاثة + الفرق بين ML و Deep Learning</span>
+        <span class="en-tag">Concepts &amp; Comparison</span>
+      </div>
+      <ul class="clean-list">
+        <li>
+          <strong>1. استخراج الخصائص (<span class="ltr-inline">Feature Extraction</span>) — "الإنشاء والاشتقاق":</strong><br>
+          يعني نصنع مؤشراً جديداً لم يكن موجوداً بشكل صريح. مثلاً: بدل ما نعطي النموذج 10,000 سطر من سجلات الدخول، نشتق منها خاصية واحدة اسمها: <em>"عدد محاولات الدخول الفاشلة خلال آخر دقيقة"</em>. إذا كان الرقم 1 أو 2 فهذا مستخدم نسي كلمة المرور؛ أما إذا كان 500 في الدقيقة فهذا هجوم تخمين!
+        </li>
+        <li>
+          <strong>2. اختيار الخصائص (<span class="ltr-inline">Feature Selection</span>) — "الفلترة والتصفية":</strong><br>
+          بعد ما نجمع 50 خاصية مثلاً، نكتشف أن 40 منها غير مفيدة أو مكررة (مثل لون خلفية الصفحة أو نوع المتصفح في هجوم شبكة). نحذف الزائد ونبقي أهم 10 خصائص فقط. هذا يسرّع النموذج ويمنع تشتته (<span class="ltr-inline">Overfitting</span>).
+        </li>
+        <li>
+          <strong>3. ترميز البيانات (<span class="ltr-inline">Data Encoding</span>) — "الترجمة إلى أرقام":</strong><br>
+          الذكاء الاصطناعي لا يفهم كلمات مثل <span class="ltr-inline">TCP</span> أو <span class="ltr-inline">UDP</span> أو <span class="ltr-inline">HTTP</span>؛ فنحوّلها إلى أرقام (مثلاً: <span class="ltr-inline">TCP = 1, UDP = 2</span>) حتى تدخل في المعادلات.
+        </li>
+      </ul>
+      <div class="deep-box">
+        <strong>الفرق الجوهري بين التعلم الآلي التقليدي والتعلم العميق:</strong><br>
+        • في <strong>التعلم الآلي التقليدي (<span class="ltr-inline">Traditional ML</span>):</strong> المهندس البشري هو من يختار ويستخرج الخصائص يدوياً بخبرته، لذلك يعمل بسرعة على البيانات المتوسطة ويسهل تفسير قراره.<br>
+        • في <strong>التعلم العميق (<span class="ltr-inline">Deep Learning</span>):</strong> الشبكة العصبية تحتوي طبقات مخفية (<span class="ltr-inline">Hidden Layers</span>) تستخرج الخصائص تلقائياً بنفسها، لكنها تحتاج بيانات ضخمة جداً وكروت شاشة قوية (<span class="ltr-inline">GPUs</span>).
+      </div>
+    </div>
+
+    <!-- Slide 3 Deep Dive -->
+    <div class="card">
+      <div class="card-title">
+        <span>المحور 3: كيف نطبّقها في الأمن السيبراني؟</span>
+        <span class="en-tag">Cybersecurity Applications</span>
+      </div>
+      <ul class="clean-list">
+        <li>
+          <strong>1. أنظمة كشف التسلل (<span class="ltr-inline">IDS</span>):</strong> نراقب خصائص مثل <em>مدة الاتصال، نوع البروتوكول، وحجم البيانات المرسلة</em>. الهجمات غالباً ترسل آلاف الطلبات القصيرة جداً بحجم بيانات شبه معدوم.
+        </li>
+        <li>
+          <strong>2. كشف هجمات التخمين (<span class="ltr-inline">Brute-Force</span>):</strong> نبني خصائص زمنية تحسب <em>معدل الفشل في الدقيقة الواحدة</em> أو <em>عدد الحسابات المختلفة التي يحاول نفس الـ IP الدخول إليها</em>.
+        </li>
+        <li>
+          <strong>3. تحليل البرمجيات الخبيثة (<span class="ltr-inline">Malware</span>):</strong> نراقب سلوك البرنامج داخل النظام كخصائص: هل يحاول تعديل ملفات النظام الحساسة؟ هل يطلب صلاحيات <span class="ltr-inline">Admin / Root</span> فجأة؟
+        </li>
+        <li>
+          <strong>4. كشف التصيد الاحتيالي (<span class="ltr-inline">Phishing</span>):</strong> نستخدم <span class="ltr-inline">NLP</span> لاستخراج خصائص من نص الإيميل (مثل كلمات الاستعجال والتهديد: "سيُغلق حسابك خلال ساعة") ومن بنية الرابط.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Slide 4 Deep Dive -->
+    <div class="card">
+      <div class="card-title">
+        <span>المحور 4: الحالة التطبيقية الواقعية (كشف روابط التصيد)</span>
+        <span class="en-tag">Real-World Case Study</span>
+      </div>
+      <p>
+        عندما يصلك رابط مشبوه في المتصفح أو البريد (مثل Gmail)، النظام لا يفتح الصفحة حتى لا يُصاب جهازك، بل يحوّل نص الرابط نفسه (<span class="ltr-inline">URL</span>) إلى أرقام وخصائص خلال أجزاء من الثانية:
+      </p>
+      <ul class="clean-list">
+        <li>
+          <strong>1. وجود <span class="ltr-inline">IP Address</span> بدل اسم النطاق:</strong> مثل <span class="ltr-inline">http://192.168.1.55/login</span>. البنوك والشركات الحقيقية تستخدم أسماء نطاقات رسمية، أما المخترق فيستخدم IP خادمه المؤقت مباشرة.
+        </li>
+        <li>
+          <strong>2. طول الرابط ورمز <span class="ltr-inline">@</span> والشرطات:</strong> المتصفح يتجاهل كل ما قبل علامة <span class="ltr-inline">@</span> في الرابط! فالمهاجم يكتب <span class="ltr-inline">https://google.com@evil-site.com</span> ليخدع عين المستخدم، بينما الذكاء الاصطناعي يلتقط وجود <span class="ltr-inline">@</span> كخاصية خطر فورية.
+        </li>
+        <li>
+          <strong>3. عمر النطاق وشهادة الأمان (<span class="ltr-inline">Domain Age &amp; HTTPS</span>):</strong> مواقع التصيد تُنشأ قبل ساعات أو أيام قليلة من الهجوم ثم تُحذف، فخاصية "عمر الدومين أقل من 6 أشهر" تكشفها فوراً.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Slide 5 Deep Dive -->
+    <div class="card">
+      <div class="card-title">
+        <span>المحور 5: التحديات والحماية والاستنتاجات</span>
+        <span class="en-tag">Challenges &amp; Protection</span>
+      </div>
+      <ul class="clean-list">
+        <li>
+          <strong>1. تسرب البيانات (<span class="ltr-inline">Data Leakage</span>):</strong><br>
+          <em>المعنى البسيط:</em> كأنك تعطي الطالب أسئلة الامتحان النهائي أثناء المراجعة! إذا استخدمنا بيانات الاختبار (<span class="ltr-inline">Test Data</span>) أثناء اختيار الخصائص، سيحصل النموذج على دقة 99% في المختبر، لكنه يفشل في الواقع.<br>
+          <em>الحل:</em> نفصل بيانات التدريب (<span class="ltr-inline">Train</span>) عن بيانات الاختبار (<span class="ltr-inline">Test</span>) تماماً من أول خطوة.
+        </li>
+        <li>
+          <strong>2. الهجمات العدائية (<span class="ltr-inline">Adversarial Attacks</span>):</strong><br>
+          <em>المعنى البسيط:</em> المهاجم ذكي ويعرف أن النظام يراقب "سرعة المحاولات في الدقيقة"، فيقوم بإبطاء هجومه (محاولة كل 5 دقائق مثلاً) حتى لا يتجاوز الحد المراقَب ويهرب من الكشف.
+        </li>
+        <li>
+          <strong>3. الضوضاء والتخصيص المفرط (<span class="ltr-inline">Noise &amp; Overfitting</span>):</strong><br>
+          <em>المعنى البسيط:</em> كثرة الخصائص غير المفيدة تجعل النموذج "يحفظ" تفاصيل بيانات التدريب بدل أن "يفهم" القاعدة العامة، فيفشل عندما يواجه هجوماً بشكل جديد.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 2: TEAM ROLES & SCRIPTS -->
+  <div id="team-roles" class="section">
+    <div class="card">
+      <div class="card-title">
+        <span>خطة الإلقاء الجماعي (5 إلى 7 دقائق كحد أقصى)</span>
+        <span class="en-tag">Presentation Script</span>
+      </div>
+      <p>كل طالب يأخذ <strong>دقيقة واحدة فقط</strong> يشرح فيها فكرته بثقة وهدوء دون قراءة حرفية مملة من الشاشة:</p>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <span class="student-name">1. كرار رعد قاسم</span>
+        <span class="slide-badge">الشريحة 1 — المقدمة (Introduction) | ~1 دقيقة</span>
+      </div>
+      <div class="speech-box">
+        "السلام عليكم أستاذ، موضوع مجموعتنا هو <strong>استخراج الخصائص واختيارها (<span class="ltr-inline">Feature Engineering &amp; Selection</span>)</strong>. الفكرة الأساسية أن خوارزميات الذكاء الاصطناعي لا تفهم بيانات الشبكة أو سجلات النظام الخام بصورتها الأولية، لذلك نحولها إلى خصائص سلوكية واضحة حتى يتمكن النموذج من التعلم والتمييز بين النشاط الطبيعي والهجوم. وكما يوضح المخطط أمامكم، تقع هذه المرحلة بعد تنظيف البيانات وقبل تدريب النموذج، وهي العامل الأهم في دقة القرار الذكي قبل تعقيد الخوارزمية."
+      </div>
+      <div class="tip-note">💡 نصيحة الإلقاء: أشر بيدك على خطوات المخطط الأربع في الصفحة اليسرى أثناء الشرح.</div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <span class="student-name">2. فرح يوسف ذياب</span>
+        <span class="slide-badge">الشريحة 2 — المفاهيم وآلية العمل | ~1 دقيقة وربع</span>
+      </div>
+      <div class="speech-box">
+        "تعتمد هندسة الخصائص على ثلاث عمليات أساسية: أولاً <strong>استخراج الخصائص (<span class="ltr-inline">Feature Extraction</span>)</strong> وهو اشتقاق مؤشر جديد يلخص السلوك مثل عدد محاولات الدخول الفاشلة في الدقيقة. ثانياً <strong>اختيار الخصائص (<span class="ltr-inline">Feature Selection</span>)</strong> بحذف الخصائص الزائدة لتسريع التدريب ومنع التشتت (<span class="ltr-inline">Overfitting</span>). وثالثاً <strong>ترميز البيانات (<span class="ltr-inline">Data Encoding</span>)</strong> بتحويل النصوص إلى أرقام. ويوضح الجدول أن <strong>التعلم الآلي التقليدي</strong> يعتمد على استخراج الخصائص يدوياً بخبرة المختص ويسهل تفسيره، بينما يستخلصها <strong>التعلم العميق</strong> تلقائياً عبر الطبقات المخفية."
+      </div>
+      <div class="tip-note">💡 نصيحة الإلقاء: ركّزي على الفرق بين "الاستخراج اليدوي" في ML و"التلقائي" في Deep Learning لأن الأساتذة يحبون هذه المقارنة.</div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <span class="student-name">3. قاسم جواد عبيد</span>
+        <span class="slide-badge">الشريحة 3 — التطبيقات في الأمن السيبراني | ~1 دقيقة</span>
+      </div>
+      <div class="speech-box">
+        "تُطبّق هندسة الخصائص في أربعة مجالات أمنية رئيسية: أولاً في <strong>أنظمة كشف التسلل (<span class="ltr-inline">IDS</span>)</strong> لمراقبة مدة الاتصال ونوع البروتوكول وحجم البيانات. ثانياً في <strong>كشف هجمات التخمين (<span class="ltr-inline">Brute-Force</span>)</strong> برصد تكرار محاولات الدخول الفاشلة خلال وقت قصير. ثالثاً في <strong>تحليل البرمجيات الخبيثة (<span class="ltr-inline">Malware</span>)</strong> بمراقبة طلب صلاحيات المدير أو الوصول للملفات الحساسة. وأخيراً في <strong>التصيد الاحتيالي (<span class="ltr-inline">Phishing</span>)</strong> بتحليل النصوص والروابط المشبوهة."
+      </div>
+      <div class="tip-note">💡 نصيحة الإلقاء: اربط كل تطبيق بمثال سريع (مدة الاتصال، تكرار الفشل، صلاحيات المدير، الروابط).</div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <span class="student-name">4. ليث حسين راضي</span>
+        <span class="slide-badge">الشريحة 4 — الحالة التطبيقية (Case Study) | ~1 دقيقة</span>
+      </div>
+      <div class="speech-box">
+        "كحالة تطبيقية واقعية، تعتمد أنظمة البريد الإلكتروني والمتصفحات على هندسة الخصائص لكشف مواقع التصيد الاحتيالي (<span class="ltr-inline">Phishing</span>) تلقائياً دون الحاجة لفتح الصفحة. يستخرج النظام ثلاث خصائص رئيسية من بنية الرابط (<span class="ltr-inline">URL</span>): أولاً استخدام عنوان <span class="ltr-inline">IP</span> رقمي بدل اسم النطاق، ثانياً طول الرابط ووجود رموز غريبة مثل <span class="ltr-inline">@</span> لإخفاء الوجهة الحقيقية، وثالثاً عمر النطاق وشهادة الأمان (<span class="ltr-inline">HTTPS</span>). وبفضل هذه الخصائص يحجب النموذج الرابط المزيف في أجزاء من الثانية."
+      </div>
+      <div class="tip-note">💡 نصيحة الإلقاء: وضّح أن الفحص يتم "قبل فتح الصفحة" وهذه هي نقطة القوة الأمنية.</div>
+    </div>
+
+    <div class="role-card">
+      <div class="role-header">
+        <span class="student-name">5. مجتبى ناصر هاشم</span>
+        <span class="slide-badge">الشريحة 5 — التحديات والحماية والاستنتاجات | ~1 دقيقة</span>
+      </div>
+      <div class="speech-box">
+        "ختاماً، تواجه هندسة الخصائص ثلاثة تحديات رئيسية: <strong>تسرب البيانات (<span class="ltr-inline">Data Leakage</span>)</strong> عند استخدام بيانات الاختبار أثناء اختيار الخصائص، و<strong>الهجمات العدائية</strong> بتغيير المهاجم لسرعة هجومه، و<strong>الضوضاء (<span class="ltr-inline">Overfitting</span>)</strong> بسبب كثرة الخصائص غير المفيدة. ونعالج ذلك بعزل بيانات التدريب عن الاختبار تماماً والتركيز على الخصائص الجوهرية. ونستنتج أن هندسة الخصائص هي حجر الأساس لنجاح الذكاء الاصطناعي في الحماية الفورية (<span class="ltr-inline">Real-Time</span>)."
+      </div>
+      <div class="tip-note">💡 نصيحة الإلقاء: اختم بعبارة: "شكراً لحسن استماعكم، ونحن مستعدون لأسئلتكم".</div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BILINGUAL Q&A BANK -->
+  <div id="qa-bank" class="section">
+    <div class="action-row">
+      <button class="toggle-ans-btn" onclick="toggleAllAnswers()">إظهار / إخفاء جميع الإجابات</button>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q1 — المفهوم الأساسي</span>
+      <div class="q-en">What is Feature Engineering, and why do AI models need it?</div>
+      <div class="q-ar">ما هي هندسة الخصائص، ولماذا تحتاجها نماذج الذكاء الاصطناعي؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">It is the process of transforming raw, unstructured data into clear, informative features. Machine learning algorithms cannot understand raw network packets or logs directly; they require structured numerical features to learn patterns accurately.</div>
+        <div class="ans-ar">هي عملية تحويل البيانات الخام غير المهيكلة إلى خصائص واضحة ومفيدة. خوارزميات تعلم الآلة لا تفهم حزم الشبكة أو السجلات بصورتها الأولية مباشرة، بل تحتاج إلى خصائص رقمية منظمة لاكتشاف الأنماط بدقة.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q2 — مقارنة جوهرية</span>
+      <div class="q-en">What is the difference between Feature Extraction and Feature Selection?</div>
+      <div class="q-ar">ما الفرق بين استخراج الخصائص (Feature Extraction) واختيار الخصائص (Feature Selection)؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">Feature Extraction creates new behavioral indicators from raw data (e.g., counting failed logins per minute), whereas Feature Selection filters existing features to keep only the most impactful ones and remove redundant noise.</div>
+        <div class="ans-ar">استخراج الخصائص (Extraction) ينشئ مؤشرات سلوكية جديدة من البيانات الخام (مثل حساب عدد محاولات الدخول الفاشلة في الدقيقة)، بينما اختيار الخصائص (Selection) يصفّي الخصائص الموجودة للإبقاء على الأكثر تأثيراً وحذف الزائدة والمكررة.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q3 — ترميز البيانات</span>
+      <div class="q-en">Why is Data Encoding necessary before training a machine learning model?</div>
+      <div class="q-ar">لماذا يُعد ترميز البيانات (Data Encoding) ضرورياً قبل تدريب نموذج تعلم الآلة؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">Because AI algorithms perform mathematical operations on numbers and cannot process text values (such as protocol names like TCP or HTTP) unless they are converted into numerical representations.</div>
+        <div class="ans-ar">لأن خوارزميات الذكاء الاصطناعي تجري عمليات رياضية على الأرقام ولا تستطيع معالجة القيم النصية (مثل أسماء البروتوكولات كـ TCP أو HTTP) إلا بعد تحويلها إلى صيغة رقمية.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q4 — التعلم الآلي مقابل العميق</span>
+      <div class="q-en">How does feature extraction differ between Traditional Machine Learning and Deep Learning?</div>
+      <div class="q-ar">كيف يختلف استخراج الخصائص بين التعلم الآلي التقليدي والتعلم العميق؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">In Traditional ML, features are manually engineered by domain experts, making models fast and easy to interpret. In Deep Learning, features are automatically extracted through hidden neural network layers, requiring massive datasets and high computing power.</div>
+        <div class="ans-ar">في التعلم الآلي التقليدي تُستخرج الخصائص يدوياً بخبرة المختص مما يجعل النموذج سريعاً وسهل التفسير، أما في التعلم العميق فتُستخلص تلقائياً عبر الطبقات المخفية للشبكة العصبية وتحتاج بيانات ضخمة وقدرة معالجة عالية.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q5 — كشف التسلل والتخمين</span>
+      <div class="q-en">Give two examples of security features used to detect Brute-Force or IDS attacks.</div>
+      <div class="q-ar">أعطِ مثالين على خصائص أمنية تُستخدم لكشف هجمات التخمين أو التسلل.</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">1) The number of failed login attempts within a short time window (for Brute-Force). 2) Connection duration, protocol type, and transferred byte volume (for IDS).</div>
+        <div class="ans-ar">1) عدد محاولات تسجيل الدخول الفاشلة ضمن نافذة زمنية قصيرة (لهجمات التخمين). 2) مدة الاتصال، نوع البروتوكول، وحجم البيانات المتبادلة (لأنظمة كشف التسلل IDS).</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q6 — الحالة التطبيقية</span>
+      <div class="q-en">In Phishing Detection, why do AI systems extract features from the URL instead of opening the webpage?</div>
+      <div class="q-ar">في كشف التصيد الاحتيالي، لماذا يستخرج الذكاء الاصطناعي خصائص من الرابط (URL) بدل فتح الصفحة؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">Analyzing URL features (like IP addresses in the URL, length, '@' symbols, and domain age) allows the model to block malicious links in milliseconds without exposing the user's device to malware payloads on the webpage.</div>
+        <div class="ans-ar">لأن تحليل خصائص الرابط (مثل وجود عنوان IP، طول الرابط، رمز @، وعمر النطاق) يسمح للنموذج بحجب الرابط الخبيث في أجزاء من الثانية دون تعريض جهاز المستخدم للبرمجيات الضارة الموجودة داخل الصفحة.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q7 — التحديات والحماية</span>
+      <div class="q-en">What is Data Leakage in Feature Engineering, and how do we prevent it?</div>
+      <div class="q-ar">ما هو تسرب البيانات (Data Leakage) في هندسة الخصائص، وكيف نمنعه؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">Data Leakage occurs when information from the test dataset is used during feature selection or preprocessing, leading to falsely high accuracy that fails in real-world deployment. We prevent it by strictly splitting training and testing data before any processing step.</div>
+        <div class="ans-ar">يحدث تسرب البيانات عند استخدام معلومات من بيانات الاختبار أثناء اختيار الخصائص أو تهيئتها، مما يعطي دقة عالية وهمية تفشل عند التشغيل الفعلي. ونمنعه بالفصل الصارم لبيانات التدريب عن الاختبار قبل أي خطوة معالجة.</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <span class="q-num">Q8 — القاعدة الذهبية</span>
+      <div class="q-en">Why is Feature Selection important for Real-Time cybersecurity systems?</div>
+      <div class="q-ar">لماذا يُعد اختيار الخصائص (Feature Selection) مهماً لأنظمة الأمن السيبراني الفورية (Real-Time)؟</div>
+      <button class="toggle-ans-btn" onclick="toggleAnswer(this)">عرض الإجابة / Show Answer</button>
+      <div class="ans-box">
+        <div class="ans-en">Removing irrelevant and redundant features reduces computational overhead, speeds up prediction time, and prevents overfitting, enabling instant attack detection on live networks.</div>
+        <div class="ans-ar">لأن حذف الخصائص غير المفيدة والمكررة يقلل العبء الحسابي، ويسرّع زمن التنبؤ، ويمنع التخصيص المفرط (Overfitting)، مما يجعل الكشف الفوري عن الهجمات ممكناً في الشبكات الحية.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: INTERACTIVE MCQ QUIZ -->
+  <div id="mcq-quiz" class="section">
+    <div class="score-bar">
+      <div class="score-text">النتيجة الحالية: <span id="score-val">0</span> / <span id="total-val">6</span></div>
+      <button class="reset-btn" onclick="resetQuiz()">إعادة الاختبار من البداية</button>
+    </div>
+
+    <div id="quiz-container"></div>
+  </div>
+
+  <footer>
+    المجموعة العاشرة (Group 10) — قسم هندسة الأمن السيبراني | جامعة الأمين (2026–2027)
+  </footer>
+</div>
+
+<script>
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleAnswer(btn) {
+    const ans = btn.nextElementSibling;
+    ans.classList.toggle('show');
+    btn.textContent = ans.classList.contains('show') ? 'إخفاء الإجابة / Hide Answer' : 'عرض الإجابة / Show Answer';
+  }
+
+  let allShown = false;
+  function toggleAllAnswers() {
+    allShown = !allShown;
+    document.querySelectorAll('.ans-box').forEach(box => {
+      if (allShown) box.classList.add('show');
+      else box.classList.remove('show');
+    });
+    document.querySelectorAll('.qa-card .toggle-ans-btn').forEach(btn => {
+      btn.textContent = allShown ? 'إخفاء الإجابة / Hide Answer' : 'عرض الإجابة / Show Answer';
+    });
+  }
+
+  const mcqData = [
+    {
+      qEn: "1. What is the primary goal of Feature Engineering in AI?",
+      qAr: "ما هو الهدف الأساسي من هندسة الخصائص في الذكاء الاصطناعي؟",
+      options: [
+        { en: "Transforming raw data into informative features for accurate learning", ar: "تحويل البيانات الخام إلى خصائص مفيدة لتعلم دقيق", correct: true },
+        { en: "Increasing the number of hidden layers in every algorithm", ar: "زيادة عدد الطبقات المخفية في كل خوارزمية", correct: false },
+        { en: "Replacing cybersecurity firewalls completely", ar: "استبدال الجدران النارية بالكامل", correct: false }
+      ],
+      exp: "صحيح! هندسة الخصائص تحوّل البيانات الخام الفوضوية إلى مؤشرات واضحة تفهمها خوارزميات التعلم."
+    },
+    {
+      qEn: "2. Which process removes irrelevant or redundant features to prevent overfitting?",
+      qAr: "أي عملية تحذف الخصائص غير المفيدة أو المكررة لمنع التخصيص المفرط (Overfitting)؟",
+      options: [
+        { en: "Data Encoding", ar: "ترميز البيانات", correct: false },
+        { en: "Feature Selection", ar: "اختيار الخصائص", correct: true },
+        { en: "Raw Data Collection", ar: "جمع البيانات الخام", correct: false }
+      ],
+      exp: "أحسنت! Feature Selection هي المسؤولة عن تصفية الخصائص والإبقاء على الأكثر تأثيراً فقط."
+    },
+    {
+      qEn: "3. How are features extracted in Traditional Machine Learning compared to Deep Learning?",
+      qAr: "كيف تُستخرج الخصائص في التعلم الآلي التقليدي مقارنةً بالتعلم العميق؟",
+      options: [
+        { en: "Automatically via hidden layers", ar: "تلقائياً عبر الطبقات المخفية", correct: false },
+        { en: "Manually engineered using domain expertise", ar: "تُستخرج يدوياً بالاعتماد على خبرة المختص", correct: true },
+        { en: "Without any preprocessing or encoding", ar: "بدون أي تهيئة أو ترميز", correct: false }
+      ],
+      exp: "ممتاز! في التعلم الآلي التقليدي يحدد المختص الخصائص يدوياً، بينما يستخلصها التعلم العميق تلقائياً."
+    },
+    {
+      qEn: "4. Which URL feature strongly indicates a potential Phishing website?",
+      qAr: "أي خاصية في الرابط (URL) تُعد مؤشراً قوياً على موقع تصيد احتيالي؟",
+      options: [
+        { en: "A very old trusted domain name with valid HTTPS", ar: "اسم نطاق موثوق قديم جداً مع شهادة أمان صالحة", correct: false },
+        { en: "Using a direct IP address instead of a domain name and '@' symbols", ar: "استخدام عنوان IP مباشر بدل اسم النطاق ووجود رمز @", correct: true },
+        { en: "Short and clean official domain structure", ar: "بنية نطاق رسمية قصيرة ونظيفة", correct: false }
+      ],
+      exp: "صحيح! استخدام عنوان IP مباشر أو رمز @ لإخفاء الوجهة الحقيقية من أبرز علامات روابط التصيد."
+    },
+    {
+      qEn: "5. What happens when test data is accidentally used during Feature Selection?",
+      qAr: "ماذا يحدث عند استخدام بيانات الاختبار بالخطأ أثناء مرحلة اختيار الخصائص؟",
+      options: [
+        { en: "Data Leakage, causing misleadingly high accuracy", ar: "تسرب البيانات (Data Leakage) مما يعطي دقة عالية وهمية", correct: true },
+        { en: "Better real-world generalization", ar: "تعميم أفضل في البيئة الواقعية", correct: false },
+        { en: "Faster hardware GPU cooling", ar: "تبريد أسرع لمعالج الرسوميات", correct: false }
+      ],
+      exp: "بالضبط! هذا هو تعريف Data Leakage ويجب منعه بعزل بيانات التدريب عن الاختبار من البداية."
+    },
+    {
+      qEn: "6. According to the core principle of Feature Engineering, AI decision quality depends mostly on:",
+      qAr: "وفقاً للقاعدة الأساسية في هندسة الخصائص، تعتمد جودة قرار الذكاء الاصطناعي غالباً على:",
+      options: [
+        { en: "The quality and relevance of input features rather than algorithm complexity", ar: "جودة ودقة الخصائص المُدخلة أكثر من تعقيد الخوارزمية", correct: true },
+        { en: "Using the largest possible number of uncleaned raw logs", ar: "استخدام أكبر عدد ممكن من السجلات الخام غير المنظفة", correct: false },
+        { en: "Avoiding any numerical encoding of text protocols", ar: "تجنب تحويل البروتوكولات النصية إلى أرقام", correct: false }
+      ],
+      exp: "رائع! هذه هي القاعدة الذهبية في السيمينار: جودة الخصائص أهم من تعقيد الخوارزمية."
+    }
+  ];
+
+  let score = 0;
+  let answeredCount = 0;
+
+  function renderQuiz() {
+    score = 0;
+    answeredCount = 0;
+    document.getElementById('score-val').textContent = score;
+    document.getElementById('total-val').textContent = mcqData.length;
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    mcqData.forEach((item, qIdx) => {
+      const card = document.createElement('div');
+      card.className = 'mcq-card';
+      card.innerHTML = `
+        <div class="q-en">${item.qEn}</div>
+        <div class="q-ar">${item.qAr}</div>
+        <div class="mcq-options" id="opts-${qIdx}"></div>
+        <div class="mcq-feedback" id="fb-${qIdx}"></div>
+      `;
+      container.appendChild(card);
+
+      const optsDiv = card.querySelector(`#opts-${qIdx}`);
+      item.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-en">${opt.en}</span><span class="opt-ar">${opt.ar}</span>`;
+        btn.onclick = () => handleSelect(qIdx, btn, opt.correct, item.exp);
+        optsDiv.appendChild(btn);
+      });
+    });
+  }
+
+  function handleSelect(qIdx, clickedBtn, isCorrect, explanation) {
+    const optsDiv = document.getElementById(`opts-${qIdx}`);
+    const buttons = optsDiv.querySelectorAll('.opt-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById(`fb-${qIdx}`);
+    fb.style.display = 'block';
+
+    if (isCorrect) {
+      clickedBtn.classList.add('correct');
+      score++;
+      document.getElementById('score-val').textContent = score;
+      fb.style.background = 'rgba(22, 101, 52, 0.35)';
+      fb.style.border = '1px solid #86EFAC';
+      fb.style.color = '#86EFAC';
+      fb.textContent = '✔ ' + explanation;
+    } else {
+      clickedBtn.classList.add('wrong');
+      buttons.forEach((b, idx) => {
+        if (mcqData[qIdx].options[idx].correct) b.classList.add('correct');
+      });
+      fb.style.background = 'rgba(153, 27, 27, 0.35)';
+      fb.style.border = '1px solid #FCA5A5';
+      fb.style.color = '#FCA5A5';
+      fb.textContent = '✘ إجابة غير صحيحة. ' + explanation;
+    }
+  }
+
+  function resetQuiz() {
+    renderQuiz();
+  }
+
+  renderQuiz();
+</script>
+</body>
+</html>
